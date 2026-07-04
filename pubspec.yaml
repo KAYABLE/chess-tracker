@@ -1,0 +1,37 @@
+name: attendance_app
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  google_sign_in: ^6.2.1
+  googleapis: ^13.2.0
+  http: ^1.2.2
+  shared_preferences: ^2.3.2
+  provider: ^6.1.5+1
+  image_picker: ^1.2.3
+  path_provider: ^2.1.6
+  flutter_local_notifications: ^22.0.1
+  fl_chart: ^0.68.0
+
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+
+flutter_launcher_icons:
+  android: true
+  image_path: "icon.png"
+  adaptive_icon_background: "#ffffff"
+  adaptive_icon_foreground: "icon.png"
