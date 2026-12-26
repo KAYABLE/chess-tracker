@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../services/sheets_service.dart';
 import 'student_profile_screen.dart';
@@ -149,7 +149,37 @@ class ManageStudentsScreen extends StatelessWidget {
                   final student = sheetsService.students[index];
                   return ListTile(
                     leading: CircleAvatar(child: Text(student.name.isNotEmpty ? student.name[0].toUpperCase() : '?')),
-                    title: Text(student.name),
+                    title: Row(
+                      children: [
+                        Flexible(child: Text(student.name)),
+                        if (sheetsService.isMonthUnpaid(student.id)) ...[
+                          const SizedBox(width: 6),
+                            Tooltip(
+                              message: sheetsService.isPaymentPending(student.id)
+                                  ? 'Payment due after 4 classes'
+                                  : 'This month is unpaid',
+                            child: Icon(
+                              Icons.warning_amber_rounded,
+                                color: sheetsService.isPaymentPending(student.id)
+                                    ? Colors.orange
+                                    : Colors.blueGrey,
+                              size: 18,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    trailing: sheetsService.isPaymentPending(student.id)
+                        ? TextButton.icon(
+                            icon: const Icon(Icons.paid),
+                            label: const Text('Paid'),
+                            onPressed: sheetsService.isLoading
+                                ? null
+                                : () => sheetsService.markPaid(student),
+                          )
+                        : (sheetsService.isPaid(student.id)
+                            ? const Icon(Icons.check_circle, color: Colors.green)
+                            : null),
                     onTap: () {
                       Navigator.push(
                         context,

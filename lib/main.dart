@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'screens/attendance_screen.dart';
 import 'screens/manage_students_screen.dart';
 import 'screens/leaderboard_screen.dart';
@@ -7,6 +7,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'screens/settings_screen.dart';
 import 'services/sheets_service.dart';
 import 'services/theme_provider.dart';
+import 'services/external_links.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -87,6 +88,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    final sheetsService = context.watch<SheetsService>();
     return Scaffold(
       appBar: AppBar(
         title: Text(_navItems[_selectedIndex].title),
@@ -109,6 +111,15 @@ class _HomeShellState extends State<HomeShell> {
                 selected: i == _selectedIndex,
                 onTap: () => _onSelectItem(i),
               ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.drive_file_move),
+              title: const Text('Open Google Drive'),
+              onTap: () {
+                Navigator.pop(context);
+                openDrive(sheetsService.spreadsheetId);
+              },
+            ),
           ],
         ),
       ),

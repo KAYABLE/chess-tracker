@@ -1,127 +1,163 @@
 # Chess Tracker
 
-A Flutter mobile app for chess coaches to track student attendance, performance metrics, payment cycles, and growth trends via Google Sheets integration.
+Chess Tracker is a Flutter app for chess coaches who want one simple place to record attendance, track student progress, and manage four-class payment cycles through Google Sheets.
+
+## Demo
+
+Screenshots below were captured from the Android app. Student names and account details have been redacted for privacy.
+
+### Attendance
+
+![Attendance screen](docs/screenshots/attendance-demo.png)
+
+Mark students present with one tap. Students left unchecked are saved as absent for that class. Payment reminders and unpaid-month indicators appear beside the relevant student.
+
+### Navigation
+
+![App navigation](docs/screenshots/navigation.png)
+
+The app is organized into Attendance, Manage Students, Leaderboard, and Settings.
+
+### Sheet management
+
+![Sheet management settings](docs/screenshots/settings-demo.png)
+
+Settings includes the fee per four classes and a one-tap sheet formatter that adds the management tabs to an existing Google Sheet.
 
 ## Features
 
-- **Attendance Tracking** — Mark students present/absent per session with a single tap
-- **Custom Performance Metrics** — Define and track any scoring parameters (e.g., arrangement accuracy /10, attention /5, remarks)
-- **Growth Graphs** — Visualize individual student progress over time with interactive line charts per metric
-- **Leaderboard** — Rank students by selected growth metrics, highlight top 3 performers
-- **Payment Reminders** — Local notifications when a student completes their class threshold (e.g., every 4 classes)
-- **Student Profiles** — Photo storage, attendance history, and personalized progress tracking
-- **Dark Mode** — True AMOLED black theme option for power savings
-- **Google Sheets Integration** — All data synced to your own Google Sheet, queryable and editable anytime
+- Daily attendance with explicit Present/Absent records
+- Scheduled class-day backfilling for missed attendance sessions
+- Custom numeric and text performance fields
+- Student profiles with attendance history, photos, and growth charts
+- Leaderboard based on selected performance criteria
+- Monthly payment cycles: four attended classes become one payable month
+- Local payment reminder when a student reaches four classes
+- Paid button with paid date tracking
+- Unpaid and payment-due indicators beside students
+- Google Sheets workbook management with:
+  - `Students` — student master list
+  - `Payments` — source payment ledger
+  - `Payment History` — readable payment-history view
+  - `Dashboard` — current-month attendance, payment, and income summary
+  - `Income` — teacher income and outstanding income by month
+  - Individual student tabs — detailed attendance and performance history
+- Fee-per-four-classes setting for income calculations
+- AMOLED dark mode
+- Local student photo storage
 
-## Tech Stack
+## Payment model
 
-- **Flutter** (Dart) — Cross-platform mobile framework
-- **Google Sheets API v4** — Data storage and sync
-- **Provider** — State management (ChangeNotifier pattern)
-- **fl_chart** — Beautiful line charts for growth graphs
-- **image_picker** — Camera and gallery photo selection
-- **path_provider** — Local file storage for student photos
-- **flutter_local_notifications** — On-device reminders (no server needed)
-- **shared_preferences** — Local configuration and caching
-- **google_sign_in** — Secure Google account authentication
+Each student has one payment record per month. The monthly record contains:
 
-## Getting Started
+| Field | Meaning |
+| --- | --- |
+| Student ID | Stable student identifier |
+| Student Name | Student display name |
+| Month | `YYYY-MM` payment month |
+| Classes Attended | Present classes counted for that month |
+| Payment Status | `Unpaid` or `Paid` |
+| Fee per 4 Classes | Amount configured in Settings |
+| Paid Date | Date the cycle was marked paid |
 
-### Prerequisites
-- Flutter SDK (3.44+)
-- Android Studio or VS Code with Flutter extension
-- A Google account (for Google Sheets integration)
-- Dartium/Chrome (for DevTools, optional)
+The app only enables payment after four attended classes. Saving the same day again does not double-count the class.
 
-### Setup
+## Getting started
 
-1. **Clone the repo:**
+### Requirements
+
+- Flutter SDK with Android support
+- Android Studio or an Android device with USB debugging enabled
+- A Google account
+- Google Sheets API and Google Drive API access
+
+### Install dependencies
+
 ```bash
-   git clone https://github.com/<your-username>/chess-tracker.git
-   cd chess-tracker
+flutter pub get
 ```
 
-2. **Install dependencies:**
+### Configure Google APIs
+
+1. Create or select a project in [Google Cloud Console](https://console.cloud.google.com).
+2. Enable **Google Sheets API** and **Google Drive API**.
+3. Configure an OAuth client for the Android application.
+4. Add the app package and signing SHA-1 to the OAuth configuration.
+5. Add the Google account as a test user if the OAuth app is still in testing.
+
+### Run on Android
+
 ```bash
-   flutter pub get
+flutter devices
+flutter run -d <device-id>
 ```
 
-3. **Google Cloud Console setup (one-time):**
-   - Go to [Google Cloud Console](https://console.cloud.google.com)
-   - Create a new project ("Chess Tracker")
-   - Enable **Google Sheets API** and **Google Drive API**
-   - Create an **OAuth 2.0 Client ID** for Android
-   - Get your app's SHA-1 fingerprint:
+### Build a release APK
+
+For a normal 64-bit Android phone build:
+
 ```bash
-     cd android && ./gradlew signingReport
+flutter build apk --release --target-platform android-arm64
 ```
-   - Add the fingerprint + package name to your OAuth credentials in Console
-   - Add yourself as a test user in the OAuth consent screen
 
-4. **Run the app:**
-```bash
-   flutter run -d <device-id>
+The generated APK is placed at:
+
+```text
+build/app/outputs/flutter-apk/app-release.apk
 ```
-   (find device ID with `adb devices` or `flutter devices`)
 
-### How It Works
+The current production build is also available from the [v0.1.0 GitHub release](https://github.com/KAYABLE/chess-tracker/releases/tag/v0.1.0).
 
-1. **Sign in** with your Google account (one-time, cached locally)
-2. **Configure** your custom metrics in Settings → Enter Other Data
-3. **Add students** in Manage Students
-4. **Mark attendance** daily in Attendance — tap checkboxes, enter scores, save
-5. **View progress** via individual student profiles or the leaderboard
-6. **Get payment reminders** automatically when students hit their class thresholds
+## Typical workflow
 
-All data lives in a Google Sheet you control — sync is automatic and seamless.
+1. Sign in with Google from Settings.
+2. Create a new sheet or link an existing Google Sheet.
+3. Set the fee per four classes.
+4. Tap **Format / Upgrade Sheet** to add the Dashboard, Payment History, and Income tabs.
+5. Add students from Manage Students.
+6. Choose class days in Settings.
+7. Mark attendance after each class and tap **Save Attendance**.
+8. When a student reaches four attended classes, mark the cycle **Paid**.
+9. Use the Dashboard and Income tabs to review the month and teacher earnings.
 
-## What I Learned
+## Project structure
 
-Building this app from scratch taught me:
-
-- **Async/await patterns** in Dart for handling API calls without freezing the UI
-- **State management at scale** using Provider's ChangeNotifier pattern across 5+ screens
-- **Google API integration** — authentication, read/write operations, error handling
-- **Local persistence** — SharedPreferences, file I/O, proper cleanup
-- **Mobile UX** — responsive layouts, gesture handling, notifications, dark mode
-- **Debugging** — crash logs, silent failures, race conditions in async code
-- **Architecture** — separating data (SheetsService) from UI (screens) for testability and maintainability
-
-## Project Structure
-
+```text
 lib/
-├── main.dart                           # App entry point, theme + Provider setup
+├── main.dart
 ├── screens/
-│   ├── attendance_screen.dart          # Daily check-in UI
-│   ├── manage_students_screen.dart     # Student roster management
-│   ├── manage_fields_screen.dart       # Define custom metrics
-│   ├── leaderboard_screen.dart         # Ranked student view
-│   ├── student_profile_screen.dart     # Individual student details + graph
-│   ├── settings_screen.dart            # Google sign-in, sheet creation
-│   └── leaderboard_criteria_screen.dart # Configure ranking parameters
-├── services/
-│   ├── sheets_service.dart             # Google Sheets API wrapper (SheetsService)
-│   ├── google_auth_client.dart         # Auth interceptor for API calls
-│   └── theme_provider.dart             # Dark mode toggle
+│   ├── attendance_screen.dart
+│   ├── manage_students_screen.dart
+│   ├── manage_fields_screen.dart
+│   ├── leaderboard_screen.dart
+│   ├── leaderboard_criteria_screen.dart
+│   ├── student_profile_screen.dart
+│   └── settings_screen.dart
+└── services/
+    ├── sheets_service.dart
+    ├── google_auth_client.dart
+    ├── external_links.dart
+    └── theme_provider.dart
+```
 
-## Known Limitations / Future Work
+## Tech stack
 
-- Payment tracking is notification-only (no ledger/invoice system yet)
-- Student photos are local-only (not visible in the Sheet itself)
-- No offline mode — requires internet for Google Sheets sync
-- No export/reporting features yet (could add PDF report generation)
-- Single timezone assumption (assumes all classes in your local timezone)
+- Flutter and Dart
+- Google Sheets API v4
+- Google Drive API
+- Provider
+- `fl_chart`
+- `image_picker`
+- `flutter_local_notifications`
+- `shared_preferences`
 
-## Contributing
+## Current limitations
 
-This is a personal project for portfolio purposes, but feel free to fork it and adapt for your own coaching needs!
+- Google Sheets access requires an internet connection.
+- Student photos are stored locally on the device.
+- The fee setting is currently shared across students; per-student fees can be added later if needed.
+- The app currently targets Android; iOS setup will require Apple signing and platform-specific OAuth configuration.
 
 ## License
 
-MIT License — see LICENSE file for details.
-
----
-
-**Questions?** Feel free to open an issue or reach out.
-
-Built with ❤️ and Flutter.
+MIT License — see `LICENSE` if present.

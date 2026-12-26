@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../services/sheets_service.dart';
 
@@ -76,9 +76,57 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                           setState(() => entry.present = checked ?? false);
                         },
                       ),
-                      title: Text(entry.name),
+                      title: Row(
+                        children: [
+                          Flexible(child: Text(entry.name)),
+                          if (sheetsService.isMonthUnpaid(entry.id)) ...[
+                            const SizedBox(width: 6),
+                            Tooltip(
+                              message: sheetsService.isPaymentPending(entry.id)
+                                  ? 'Payment due after 4 classes'
+                                  : 'This month is unpaid',
+                              child: Icon(
+                                Icons.warning_amber_rounded,
+                                color: sheetsService.isPaymentPending(entry.id)
+                                    ? Colors.orange
+                                    : Colors.blueGrey,
+                                size: 18,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                       subtitle: Text(entry.present ? 'Present' : 'Absent'),
                       children: [
+                        if (sheetsService.isMonthUnpaid(entry.id))
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  sheetsService.isPaymentPending(entry.id)
+                                      ? Icons.warning_amber_rounded
+                                      : Icons.receipt_long,
+                                  color: sheetsService.isPaymentPending(entry.id)
+                                      ? Colors.orange
+                                      : Colors.blueGrey,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(child: Text('${sheetsService.currentMonth} payment unpaid')),
+                                if (sheetsService.isPaymentPending(entry.id))
+                                  TextButton.icon(
+                                    icon: const Icon(Icons.paid),
+                                    label: const Text('Paid'),
+                                    onPressed: () async {
+                                      final student = sheetsService.students.firstWhere((s) => s.id == entry.id);
+                                      await sheetsService.markPaid(student);
+                                    },
+                                  )
+                                else
+                                  Text('${sheetsService.paymentCounts[entry.id] ?? 0}/4 classes'),
+                              ],
+                            ),
+                          ),
                         for (final field in sheetsService.fields)
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
